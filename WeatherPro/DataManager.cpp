@@ -487,10 +487,18 @@ void DataManager::ProceedUpdate() {
         SaveConfigs();
     }
 
-    auto weather_data = current_api.GetProvider().getWeatherData(current_loc_);
-    current_weather_data.store(weather_data, std::memory_order_release);
+    try {
+        const auto weather_data = current_api.GetProvider().getWeatherData(current_loc_);
+        current_weather_data.store(weather_data, std::memory_order_release);
 
-    RefreshCache();
+        RefreshCache();
+    }
+    catch (const std::exception &e) {
+        spdlog::error("Failed to get weather data: {}", e.what());
+    }
+    catch (...) {
+        spdlog::error("Failed to get weather data: unknown excption");
+    }
 }
 
 void DataManager::RefreshCache() const {
