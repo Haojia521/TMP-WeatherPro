@@ -3,6 +3,7 @@
 #include "utils.h"
 #include "JsonValueHelper.h"
 
+#include <charconv>
 #include <functional>
 #include <regex>
 #include <ranges>
@@ -168,12 +169,17 @@ namespace
                 rt_weather.pm2p5 = jvh::getString(root, "aqi_pm25");
                 rt_weather.update_time = jvh::getString(root, "time");
 
-                // correct weather code to 'night' if time during 20:00 to 06:00
-                if (const auto h = std::stoi(rt_weather.update_time.substr(0, 2));
-                    h >= 20 || h < 6) {
-                    rt_weather.weather_code[0] = L'n';
+                // correct weather code to 'night' if time during 19:00 to 07:00
+                if (rt_weather.update_time.size() >= 2 && !rt_weather.weather_code.empty()) {
+                    int hour{};
+                    if (auto [ptr, ec] = std::from_chars(rt_weather.update_time.data(),
+                                                         rt_weather.update_time.data() + 2, hour);
+                        ec == std::errc{} &&
+                        ((hour >= 0 && hour < 7) || (hour >= 19 && hour < 24))) {
+                        rt_weather.weather_code[0] = L'n';
+                    }
                 }
-
+                
                 return true;
             } else {
                 spdlog::error(tr::txt(tr::TID::ERR_INVALID_JSON));
@@ -228,9 +234,15 @@ namespace
                     rt_weather.weather_text = jvh::getString(root, "weather");
                     rt_weather.weather_code = convWeatherTextToCode(rt_weather.weather_text);
 
-                    // correct weather code to 'night' if time during 20:00 to 06:00
-                    if (const auto h = std::stoi(rt_weather.update_time.substr(0, 2)); h >= 20 || h < 6) {
-                        rt_weather.weather_code[0] = 'n';
+                    // correct weather code to 'night' if time during 19:00 to 07:00
+                    if (rt_weather.update_time.size() >= 2 && !rt_weather.weather_code.empty()) {
+                        int hour{};
+                        if (auto [ptr, ec] = std::from_chars(rt_weather.update_time.data(),
+                                                             rt_weather.update_time.data() + 2, hour);
+                            ec == std::errc{} &&
+                            ((hour >= 0 && hour < 7) || (hour >= 19 && hour < 24))) {
+                            rt_weather.weather_code[0] = L'n';
+                        }
                     }
 
                     {   // extract wind infomation
@@ -399,7 +411,7 @@ namespace
             }
         };
 
-        if (!queryFrame(std::string{ url_host }, url_path, params, headers, func)) {
+        if (!queryFrame(url_host, url_path, params, headers, func)) {
             spdlog::error(tr::txt(tr::TID::ERR_QUERY_RTWA_FAILED));
         }
 
@@ -466,7 +478,7 @@ namespace
             return true;
         };
 
-        if (queryFrame(std::string{ url_host }, std::string{ url_path }, params, headers, func)) {
+        if (queryFrame(url_host, url_path, params, headers, func)) {
             return true;
         }
 

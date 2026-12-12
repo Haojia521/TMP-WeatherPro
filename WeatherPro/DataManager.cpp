@@ -304,8 +304,22 @@ namespace
 
         std::unordered_set<WeatherDataKey, WeatherDataKeyHash> keys;
         for (auto it{ begin }; it != end; ++it) {
-            keys.emplace(static_cast<WeatherTimeSlot>(std::stoi((*it)[1].str())),
-                         static_cast<WeatherItem>(std::stoi((*it)[2].str())));
+            int timeslot_num{}, item_num{};
+
+            try {
+                timeslot_num = std::stoi((*it)[1].str());
+                item_num = std::stoi((*it)[2].str());
+            }catch (const std::exception &e) {
+                spdlog::warn("unrecognized pinned item '{}': {}", (*it)[0].str(), e.what());
+                
+                timeslot_num = -1;
+                item_num = -1;
+            }
+
+            if (timeslot_num >= 0 && item_num >= 0) {
+                keys.emplace(static_cast<WeatherTimeSlot>(timeslot_num),
+                             static_cast<WeatherItem>(item_num));
+            }
         }
 
         return keys;
