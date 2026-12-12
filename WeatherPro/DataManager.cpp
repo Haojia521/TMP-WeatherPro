@@ -310,7 +310,7 @@ namespace
                 timeslot_num = std::stoi((*it)[1].str());
                 item_num = std::stoi((*it)[2].str());
             }catch (const std::exception &e) {
-                spdlog::warn("unrecognized pinned item '{}': {}", (*it)[0].str(), e.what());
+                spdlog::warn("unrecognized pinned item '{}': {}", cmn::WideChar2MultiByte((*it)[0].str()), e.what());
                 
                 timeslot_num = -1;
                 item_num = -1;
