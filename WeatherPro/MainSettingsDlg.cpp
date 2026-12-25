@@ -258,9 +258,10 @@ void MainSettingsDlg::OnBnClickedButtonCheckAlertMsg()
 	TextViewerDlg dlg(this);
 	dlg.str_title = cmn::GetStringRes(IDS_WND_TITLE_ALERT_MSG);
 
-	auto data_snapshot = DataManager::GetSnapshot();
+	const auto data_snapshot = DataManager::GetSnapshot();
 	if (data_snapshot != nullptr) {
-		dlg.str_text_content = data_snapshot->GetWeatherItem(WeatherTimeSlot::REALTIME, WeatherItem::ALERTS);
+		dlg.str_text_content = 
+		    data_snapshot->GetWeatherItem(WeatherTimeSlot::REALTIME, WeatherItem::ALERTS).data();
 		dlg.str_text_content.Replace(L"\n", L"\r\n");
 	}
 

@@ -218,25 +218,33 @@ namespace
             return model;
         }
 
+        const auto weather_txt = data_snapshot->GetWeatherItem(cfg.time_slot, WeatherItem::WEATHER_TEXT);
+        const auto temperature = data_snapshot->GetWeatherItem(cfg.time_slot, WeatherItem::TEMPERATURE);
+        
         if (dual_line) {
-            model.text.line1 = data_snapshot->GetWeatherItem(cfg.time_slot, WeatherItem::WEATHER_TEXT);
-            model.text.line2 = data_snapshot->GetWeatherItem(cfg.time_slot, WeatherItem::TEMPERATURE);
-        } else {
-            if (cfg.draw_weather_icon) {
-                model.text.line1 = data_snapshot->GetWeatherItem(cfg.time_slot, WeatherItem::TEMPERATURE);
+            if (!cfg.draw_weather_icon && weather_txt.empty() && temperature.empty()) {
+                model.text.line2 = cmn::GetStringRes(IDS_NO_DATA);
             } else {
-                model.text.line1.Format(
-                    L"%s %s",
-                    data_snapshot->GetWeatherItem(cfg.time_slot, WeatherItem::WEATHER_TEXT),
-                    data_snapshot->GetWeatherItem(cfg.time_slot, WeatherItem::TEMPERATURE)
-                );
+                model.text.line1 = weather_txt.data();
+                model.text.line2 = temperature.data();
+            }
+        } else {
+
+            if (cfg.draw_weather_icon) {
+                model.text.line1 = temperature.data();
+            } else {
+                if (weather_txt.empty() && temperature.empty()) {
+                    model.text.line1 = cmn::GetStringRes(IDS_NO_DATA);
+                } else {
+                    model.text.line1 = std::format(L"{} {}", weather_txt, temperature).c_str();
+                }
             }
         }
 
         if (cfg.draw_weather_icon) {
             if (const auto *weather_icons = api.GetWeatherIcons();
                 weather_icons != nullptr) {
-                const std::wstring weather_code{
+                const auto weather_code{
                     data_snapshot->GetWeatherItem(cfg.time_slot, WeatherItem::WEATHER_CODE)
                 };
 
@@ -246,11 +254,9 @@ namespace
         }
 
         model.draw_notification_dot =
-            cfg.draw_weather_icon &&
-            cfg.draw_alerts_notification_dot &&
-            !std::wstring_view{
-                data_snapshot->GetWeatherItem(WeatherTimeSlot::REALTIME, WeatherItem::ALERTS)
-            }.empty();
+            cfg.draw_weather_icon && 
+                cfg.draw_alerts_notification_dot &&
+                    !data_snapshot->GetWeatherItem(WeatherTimeSlot::REALTIME, WeatherItem::ALERTS).empty();
 
         model.text.scroll = cfg.main_item_scroll_text;
 

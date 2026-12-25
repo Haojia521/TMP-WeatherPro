@@ -451,9 +451,8 @@ const wchar_t* WeatherPro::GetTooltipInfo() {
     if (const int64_t stamp = snap->GetStampNumber(); stamp != cached_stamp) {
         constexpr std::size_t MAX_INFO_LEN{ 960 };
 
-        const wchar_t* info = snap->GetTooltipText();
-        buffer.assign(info ? info : L"",
-                      std::min<std::size_t>(info ? std::wcslen(info) : 0, MAX_INFO_LEN - 1));
+        const auto info = snap->GetTooltipText();
+        buffer = info.substr(0, MAX_INFO_LEN);
         cached_stamp = stamp;
 
         if (HasNewVersionWpPackage()) [[unlikely]] {

@@ -267,18 +267,18 @@ namespace
     struct SnapshotImpl : DataManager::Snapshot
     {
         [[nodiscard]]
-        const wchar_t* GetTooltipText() const override {
-            return tooltip_text.c_str();
+        std::wstring_view GetTooltipText() const override {
+            return tooltip_text;
         }
 
         [[nodiscard]]
-        const wchar_t* GetWeatherItem(WeatherTimeSlot time_slot, WeatherItem item) const override {
+        std::wstring_view GetWeatherItem(WeatherTimeSlot time_slot, WeatherItem item) const override {
             if (const auto id_pair = WeatherDataKey{ .time_slot = time_slot, .item = item };
                 cache_map.contains(id_pair)) {
-                return cache_map.at(id_pair).c_str();
+                return cache_map.at(id_pair);
             }
 
-            return L"";
+            return {};
         }
 
         [[nodiscard]]
@@ -490,7 +490,6 @@ void DataManager::ProceedUpdate() {
     WeatherDataCPtr weather_data{ nullptr };
     
     try {
-
         weather_data = current_api.GetProvider().getWeatherData(current_loc_);
     }
     catch (const std::exception &e) {

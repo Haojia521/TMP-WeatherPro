@@ -141,6 +141,7 @@
 #define IDS_SCROLL_LONG_TEXT            1058
 #define IDC_COMBO_WEATHER_ITEM          1059
 #define IDS_ENABLE_DUAL_LINE_MODE       1059
+#define IDS_NO_DATA                     1060
 #define IDC_LIST_PINNED_ITEM_KEYS       1061
 #define IDC_BUTTON_ADD_KEY              1062
 #define IDC_BUTTON_REMOVE_KEY           1063
