@@ -116,6 +116,9 @@ namespace
                     const std::function<bool(const std::string &)> &func) {
         std::string content;
 
+        headers.data.emplace("Sec-Fetch-Dest", "script");
+        headers.data.emplace("Sec-Fetch-Mode", "no-cors");
+        headers.data.emplace("Sec-Fetch-Site", "same-site");
         headers.data.emplace("user-agent", AGENT);
 
         auto status_code = utils::internetGetWithRetry(std::string{ host }, std::string{ path }, content, params, headers);
