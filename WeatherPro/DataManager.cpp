@@ -487,11 +487,11 @@ void DataManager::ProceedUpdate() {
         SaveConfigs();
     }
 
+    WeatherDataCPtr weather_data{ nullptr };
+    
     try {
-        const auto weather_data = current_api.GetProvider().getWeatherData(current_loc_);
-        current_weather_data.store(weather_data, std::memory_order_release);
 
-        RefreshCache();
+        weather_data = current_api.GetProvider().getWeatherData(current_loc_);
     }
     catch (const std::exception &e) {
         spdlog::error("Failed to get weather data: {}", e.what());
@@ -499,6 +499,9 @@ void DataManager::ProceedUpdate() {
     catch (...) {
         spdlog::error("Failed to get weather data: unknown excption");
     }
+    
+    current_weather_data.store(weather_data, std::memory_order_release);
+    RefreshCache();
 }
 
 void DataManager::RefreshCache() const {
