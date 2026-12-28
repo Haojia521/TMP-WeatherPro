@@ -59,8 +59,10 @@ public:
     {
         virtual ~Snapshot() = default;
 
-        [[nodiscard]] virtual const wchar_t* GetTooltipText() const = 0;
-        [[nodiscard]] virtual const wchar_t* GetWeatherItem(WeatherTimeSlot time_slot, WeatherItem item) const = 0;
+        [[nodiscard]] virtual int64_t GetStampNumber() const = 0;
+
+        [[nodiscard]] virtual std::wstring_view GetTooltipText() const = 0;
+        [[nodiscard]] virtual std::wstring_view GetWeatherItem(WeatherTimeSlot time_slot, WeatherItem item) const = 0;
     };
 
     [[nodiscard]]
@@ -93,6 +95,7 @@ public:
         bool auto_locating{ false };
         bool draw_alerts_notification_dot{ true };
         bool main_item_scroll_text{ true };
+        bool main_item_keep_compact{ true };
         bool format_geo_coords_in_summary{ true };
         bool enable_dual_line_mode{ true };
 

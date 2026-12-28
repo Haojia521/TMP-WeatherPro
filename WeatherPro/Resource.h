@@ -141,6 +141,7 @@
 #define IDS_SCROLL_LONG_TEXT            1058
 #define IDC_COMBO_WEATHER_ITEM          1059
 #define IDS_ENABLE_DUAL_LINE_MODE       1059
+#define IDS_NO_DATA                     1060
 #define IDC_LIST_PINNED_ITEM_KEYS       1061
 #define IDC_BUTTON_ADD_KEY              1062
 #define IDC_BUTTON_REMOVE_KEY           1063
@@ -163,6 +164,8 @@
 #define IDC_CHECK_SHOW_PRECIPITATION    1077
 #define IDC_EDIT_JWT_DEV_ID             1078
 #define IDC_CHECK_LOCATING_ONCE         1079
+#define IDC_CHECK3                      1080
+#define IDC_CHECK_FIXED_WIDTH_KEEP_COMPACT 1080
 
 // Next default values for new objects
 // 
@@ -170,7 +173,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        1040
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1080
+#define _APS_NEXT_CONTROL_VALUE         1081
 #define _APS_NEXT_SYMED_VALUE           1000
 #endif
 #endif

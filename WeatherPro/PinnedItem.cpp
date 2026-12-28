@@ -165,7 +165,7 @@ const wchar_t* PinnedItem::GetItemValueText() const {
     const auto data_snapshot = DataManager::GetSnapshot();
     if (data_snapshot != nullptr) {
         
-        const std::wstring_view value_text{
+        const auto value_text{
             data_snapshot->GetWeatherItem(time_slot, weather_item)
         };
         

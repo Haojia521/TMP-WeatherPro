@@ -4,6 +4,7 @@
 #include "Common.h"
 
 #include <atomic>
+#include <chrono>
 #include <filesystem>
 #include <mutex>
 #include <thread>
@@ -15,39 +16,40 @@ namespace fs = std::filesystem;
 
 namespace
 {
+    constexpr std::wstring_view WSV_ACTIVE_AUTO_LOCATING{ L"auto_locating" };
+    constexpr std::wstring_view WSV_API_OPENWEATHER{ L"api_openweather" };
+    constexpr std::wstring_view WSV_API_QWEATHER{ L"api_qweather" };
+    constexpr std::wstring_view WSV_API_TYPE{ L"api_type" };
+    constexpr std::wstring_view WSV_API_WCC{ L"api_weather.com.cn" };
+    constexpr std::wstring_view WSV_AUTO_LOCATING_SOURCE{ L"auto_locating_source" };
     constexpr std::wstring_view WSV_CONFIG_FILENAME{ L"WeatherPro.ini" };
-    constexpr std::wstring_view WSV_WEATHER_PRO{ L"weatherpro" };
-    constexpr std::wstring_view WSV_TIME_SLOT{ L"time_slot" };
-    constexpr std::wstring_view WSV_REALTIME{ L"realtime" };
-    constexpr std::wstring_view WSV_TODAY{ L"today" };
-    constexpr std::wstring_view WSV_TOMORROW{ L"tomorrow" };
     constexpr std::wstring_view WSV_DAY_AFTER_TOMORROW{ L"day_after_tomorrow" };
-    constexpr std::wstring_view WSV_UPDATE_INTERVAL{ L"update_interval" };
+    constexpr std::wstring_view WSV_DRAW_ALERTS_NOTIFICATION_DOT{ L"draw_alerts_notification_dot" };
+    constexpr std::wstring_view WSV_DRAW_WEATHER_ICON{ L"draw_weather_icon" };
+    constexpr std::wstring_view WSV_ENABLE_DUAL_LINE_MODE{ L"enable_dual_line_mode" };
+    constexpr std::wstring_view WSV_FORMAT_GEO_COORDS_IN_SUMMARY{ L"format_geo_coords_in_summary" };
+    constexpr std::wstring_view WSV_L_DOUBLE_CLICK_ACTION{ L"l_double_click_action" };
+    constexpr std::wstring_view WSV_LOC_LONGITUDE{ L"loc_longitude" };
+    constexpr std::wstring_view WSV_LOC_LATITUDE{ L"loc_latitude" };
+    constexpr std::wstring_view WSV_LOCATION_ID{ L"location_id" };
+    constexpr std::wstring_view WSV_LOCATION_NAME{ L"location_name" };
+    constexpr std::wstring_view WSV_MAIN_ITEM_KEEP_COMPACT{ L"main_item_keep_compact" };
+    constexpr std::wstring_view WSV_MAIN_ITEM_SCROLL_TEXT{ L"main_item_scroll_text" };
     constexpr std::wstring_view WSV_MINUTES_5{ L"5min" };
     constexpr std::wstring_view WSV_MINUTES_15{ L"15min" };
     constexpr std::wstring_view WSV_MINUTES_30{ L"30min" };
     constexpr std::wstring_view WSV_MINUTES_60{ L"60min" };
     constexpr std::wstring_view WSV_MINUTES_120{ L"120min" };
-    constexpr std::wstring_view WSV_L_DOUBLE_CLICK_ACTION{ L"l_double_click_action" };
-    constexpr std::wstring_view WSV_UPDATE_WEATHER{ L"update_weather" };
     constexpr std::wstring_view WSV_OPEN_SETTINGS{ L"open_settings" };
-    constexpr std::wstring_view WSV_SHOW_WEATHER_IN_TOOLTIP{ L"show_weather_in_tooltip" };
-    constexpr std::wstring_view WSV_DRAW_WEATHER_ICON{ L"draw_weather_icon" };
-    constexpr std::wstring_view WSV_ACTIVE_AUTO_LOCATING{ L"auto_locating" };
-    constexpr std::wstring_view WSV_API_TYPE{ L"api_type" };
-    constexpr std::wstring_view WSV_API_WCC{ L"api_weather.com.cn" };
-    constexpr std::wstring_view WSV_API_QWEATHER{ L"api_qweather" };
-    constexpr std::wstring_view WSV_API_OPENWEATHER{ L"api_openweather" };
-    constexpr std::wstring_view WSV_LOCATION_ID{ L"location_id" };
-    constexpr std::wstring_view WSV_LOCATION_NAME{ L"location_name" };
-    constexpr std::wstring_view WSV_LOC_LONGITUDE{ L"loc_longitude" };
-    constexpr std::wstring_view WSV_LOC_LATITUDE{ L"loc_latitude" };
-    constexpr std::wstring_view WSV_AUTO_LOCATING_SOURCE{ L"auto_locating_source" };
-    constexpr std::wstring_view WSV_DRAW_ALERTS_NOTIFICATION_DOT{ L"draw_alerts_notification_dot" };
     constexpr std::wstring_view WSV_PINNED_ITEM_DATA_KEYS{ L"pinned_item_data_keys" };
-    constexpr std::wstring_view WSV_MAIN_ITEM_SCROLL_TEXT{ L"main_item_scroll_text" };
-    constexpr std::wstring_view WSV_FORMAT_GEO_COORDS_IN_SUMMARY{ L"format_geo_coords_in_summary" };
-    constexpr std::wstring_view WSV_ENABLE_DUAL_LINE_MODE{ L"enable_dual_line_mode" };
+    constexpr std::wstring_view WSV_REALTIME{ L"realtime" };
+    constexpr std::wstring_view WSV_SHOW_WEATHER_IN_TOOLTIP{ L"show_weather_in_tooltip" };
+    constexpr std::wstring_view WSV_TIME_SLOT{ L"time_slot" };
+    constexpr std::wstring_view WSV_TODAY{ L"today" };
+    constexpr std::wstring_view WSV_TOMORROW{ L"tomorrow" };
+    constexpr std::wstring_view WSV_UPDATE_INTERVAL{ L"update_interval" };
+    constexpr std::wstring_view WSV_UPDATE_WEATHER{ L"update_weather" };
+    constexpr std::wstring_view WSV_WEATHER_PRO{ L"weatherpro" };
 
     template<typename ENM_T, typename STR_T>
     struct EnumStrMappingItem
@@ -265,22 +267,29 @@ namespace
     struct SnapshotImpl : DataManager::Snapshot
     {
         [[nodiscard]]
-        const wchar_t* GetTooltipText() const override {
-            return tooltip_text.c_str();
+        std::wstring_view GetTooltipText() const override {
+            return tooltip_text;
         }
 
         [[nodiscard]]
-        const wchar_t* GetWeatherItem(WeatherTimeSlot time_slot, WeatherItem item) const override {
+        std::wstring_view GetWeatherItem(WeatherTimeSlot time_slot, WeatherItem item) const override {
             if (const auto id_pair = WeatherDataKey{ .time_slot = time_slot, .item = item };
                 cache_map.contains(id_pair)) {
-                return cache_map.at(id_pair).c_str();
+                return cache_map.at(id_pair);
             }
 
-            return L"";
+            return {};
+        }
+
+        [[nodiscard]]
+        int64_t GetStampNumber() const override {
+            return stamp_number;
         }
 
         WeatherCacheMap cache_map;
         std::wstring tooltip_text;
+
+        int64_t stamp_number{ 0 };
     };
 
     std::atomic<std::shared_ptr<SnapshotImpl>> cache_snapshot;
@@ -295,8 +304,22 @@ namespace
 
         std::unordered_set<WeatherDataKey, WeatherDataKeyHash> keys;
         for (auto it{ begin }; it != end; ++it) {
-            keys.emplace(static_cast<WeatherTimeSlot>(std::stoi((*it)[1].str())),
-                         static_cast<WeatherItem>(std::stoi((*it)[2].str())));
+            int timeslot_num{}, item_num{};
+
+            try {
+                timeslot_num = std::stoi((*it)[1].str());
+                item_num = std::stoi((*it)[2].str());
+            }catch (const std::exception &e) {
+                spdlog::warn("unrecognized pinned item '{}': {}", cmn::WideChar2MultiByte((*it)[0].str()), e.what());
+                
+                timeslot_num = -1;
+                item_num = -1;
+            }
+
+            if (timeslot_num >= 0 && item_num >= 0) {
+                keys.emplace(static_cast<WeatherTimeSlot>(timeslot_num),
+                             static_cast<WeatherItem>(item_num));
+            }
         }
 
         return keys;
@@ -363,6 +386,7 @@ void DataManager::LoadConfigs(std::wstring_view cfg_dir) {
     config_.auto_locating = ini_helper.GetBool(WSV_ACTIVE_AUTO_LOCATING);
     config_.draw_alerts_notification_dot = ini_helper.GetBool(WSV_DRAW_ALERTS_NOTIFICATION_DOT, true);
     config_.main_item_scroll_text = ini_helper.GetBool(WSV_MAIN_ITEM_SCROLL_TEXT, true);
+    config_.main_item_keep_compact = ini_helper.GetBool(WSV_MAIN_ITEM_KEEP_COMPACT, true);
     config_.format_geo_coords_in_summary = ini_helper.GetBool(WSV_FORMAT_GEO_COORDS_IN_SUMMARY, true);
     config_.enable_dual_line_mode = ini_helper.GetBool(WSV_ENABLE_DUAL_LINE_MODE, true);
 
@@ -393,6 +417,7 @@ void DataManager::SaveConfigs() const {
     ini_helper.SetBool(WSV_ACTIVE_AUTO_LOCATING, config_.auto_locating);
     ini_helper.SetBool(WSV_DRAW_ALERTS_NOTIFICATION_DOT, config_.draw_alerts_notification_dot);
     ini_helper.SetBool(WSV_MAIN_ITEM_SCROLL_TEXT, config_.main_item_scroll_text);
+    ini_helper.SetBool(WSV_MAIN_ITEM_KEEP_COMPACT, config_.main_item_keep_compact);
     ini_helper.SetBool(WSV_FORMAT_GEO_COORDS_IN_SUMMARY, config_.format_geo_coords_in_summary);
     ini_helper.SetBool(WSV_ENABLE_DUAL_LINE_MODE, config_.enable_dual_line_mode);
 
@@ -450,7 +475,7 @@ void DataManager::ProceedUpdate() {
         spdlog::info("successfully located at the position: name={}, lon={}, lat={}, adm={}",
                      loc.name, loc.longitude, loc.latitude,loc.administrative_ownership);
 
-        current_loc_ = loc;
+        current_loc_ = std::move(loc);
 
         // disable auto-locating if locating-once option is set
         if (config_.flag_locating_once) {
@@ -462,9 +487,19 @@ void DataManager::ProceedUpdate() {
         SaveConfigs();
     }
 
-    auto weather_data = current_api.GetProvider().getWeatherData(current_loc_);
+    WeatherDataCPtr weather_data{ nullptr };
+    
+    try {
+        weather_data = current_api.GetProvider().getWeatherData(current_loc_);
+    }
+    catch (const std::exception &e) {
+        spdlog::error("Failed to get weather data: {}", e.what());
+    }
+    catch (...) {
+        spdlog::error("Failed to get weather data: unknown excption");
+    }
+    
     current_weather_data.store(weather_data, std::memory_order_release);
-
     RefreshCache();
 }
 
@@ -513,6 +548,10 @@ void DataManager::RefreshCache() const {
         new_snapshot->tooltip_text = std::format(
             L"{} {}", FormatLocation(current_loc_, config_.format_geo_coords_in_summary), summary_wstr
         );
+
+        // set stamp number
+        new_snapshot->stamp_number = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
     }
 
     cache_snapshot.store(new_snapshot, std::memory_order_release);
