@@ -32,7 +32,7 @@ WeatherPro 是一款为 [TrafficMonitor](https://github.com/zhongyang219/Traffic
 
 [查看历史更新](#历史更新)
 
-## 程序界面介绍
+## 主要功能界面与说明
 
 - 任务栏窗口主数据显示区
 
@@ -47,7 +47,7 @@ WeatherPro 是一款为 [TrafficMonitor](https://github.com/zhongyang219/Traffic
   v1.0版本支持设置常驻信息显示区，按选定的时间段与数据项目显示数据。修改常驻显示区配置后需要重启TrafficMonitor使配置生效。
 
   > 修改常驻项的标签文本方法：打开TrafficMonitor「选项设置」窗口，进入「任务栏窗口设置」页，在「显示设置」区域，点击「显示文本设置」按钮，打开「显示文本设置」窗口即可修改
-
+  >
   > 注意：接口可能缺失特定数据，显示「--」
 
   ![常驻显示区](images/taskbar-wnd-pinned-items.png)
@@ -60,29 +60,37 @@ WeatherPro 是一款为 [TrafficMonitor](https://github.com/zhongyang219/Traffic
 
 - 设置界面
 
-  配置数据源、位置和数据显示方式等内容。当有新版本发布时，界面底部将显示“有新版”按钮引导用户下载。
+  配置数据源、位置和数据显示方式等内容。当有新版本发布时，「检查更新」按钮将显示“有新版”来引导用户下载。
 
   ![设置](images/main-settings.png)
 
 - API设置界面
 
-  天气网API-weather.com.cn设置。
+  天气网API (weather.com.cn) 设置。
 
   ![wcc选项](images/api-wcc-options.png)
 
-  和风天气API-qweather.com设置。
+  和风天气API (qweather.com) 设置。
 
   ![qw选项](images/api-qweather-options.png)
 
-  OpenWeather API-openweathermap.org设置
+  OpenWeather API (openweathermap.org) 设置
 
   ![ow选项](images/api-openweather-options.png)
 
 - 位置设置界面
 
-  除按文本查询位置外，新增支持按经纬度查询位置。经纬度信息在特定接口是必需的，如和风天气(qwather.com)空气质量查询接口和OpenWeather的接口。
+  除按文本查询位置外，新增支持按经纬度查询位置。经纬度对于「和风天气」与「OpenWeather」接口是必需的。
 
   ![位置设置](images/set-location.png)
+
+  **注意：** 插件只保存一个位置信息供所有API使用。选择位置时使用当前的API接口检索位置信息。各API提供的位置与其他API的兼容性如下表所示。切换API后如果不兼容当前位置需要重新在此界面检索。
+
+  | 提供者 \ 使用者 | 天气网 | 和风天气 | OpenWeather |
+  | --- | --- | --- | --- |
+  | 天气网 | - | 不兼容 | 不兼容 |
+  | 和风天气 | 兼容 | - | 兼容 |
+  | OpenWeather | 不兼容 | 兼容 | - |
 
 - 常驻显示区设置
 
