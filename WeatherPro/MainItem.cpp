@@ -402,8 +402,8 @@ namespace
         drawer.DrawIcon(icon_notify_dot,
                         icon_rc.right - dot_size,
                         icon_rc.top,
-                        icon_rc.right,
-                        icon_rc.top + dot_size);
+                        dot_size,
+                        dot_size);
     }
 }
 
