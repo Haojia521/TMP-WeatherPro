@@ -158,6 +158,21 @@ BOOL MainSettingsDlg::OnInitDialog()
 		GetDlgItem(IDC_BUTTON_VERSION)->SetWindowTextW(cmn::GetStringRes(IDS_NEW_VERSION_RELEASED));
 	}
 
+	{
+		const auto &current_version = WeatherPro::Instance().GetWpVersion();
+		
+		CString title;
+		GetWindowText(title);
+
+#ifdef WPX86
+		title += std::format(L" [v{}-x86]", current_version.to_wstring()).c_str();
+#else
+		title += std::format(L" [v{}-x64]", current_version.to_wstring()).c_str();
+#endif
+
+		SetWindowText(title);
+	}
+
 	PostMessageW(WM_CHECK_LOC_COMPATIBILITY);
 
 	return TRUE;  // return TRUE unless you set the focus to a control

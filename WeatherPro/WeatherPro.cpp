@@ -440,6 +440,7 @@ const wchar_t* WeatherPro::GetTooltipInfo() {
 
     static std::wstring buffer;
     static int64_t cached_stamp{ -1 };
+    static bool release_note_appended{ false };
 
     const auto& cfg = DataManager::Instance().GetConfig();
     const auto snap = DataManager::GetSnapshot();
@@ -449,18 +450,29 @@ const wchar_t* WeatherPro::GetTooltipInfo() {
     }
 
     if (const int64_t stamp = snap->GetStampNumber(); stamp != cached_stamp) {
-        constexpr std::size_t MAX_INFO_LEN{ 960 };
+        constexpr std::size_t MAX_INFO_LEN{ 800 };
 
-        const auto info = snap->GetTooltipText();
-        buffer = info.substr(0, MAX_INFO_LEN);
+        if (const auto info = snap->GetTooltipText();
+            info.size() <= MAX_INFO_LEN) {
+            buffer = info;
+        } else {
+            buffer = info.substr(0, MAX_INFO_LEN);
+            buffer.push_back(L'\n');
+        }
+
         cached_stamp = stamp;
 
-        if (HasNewVersionWpPackage()) [[unlikely]] {
-            buffer.append(
-                std::format(L"WeatherPro {} <{}>\n", 
-                            cmn::GetStringRes(IDS_NEW_VERSION_RELEASED).GetString(), 
-                            latest_package.version.to_wstring()));
-        }
+        release_note_appended = false;
+    }
+
+    if (HasNewVersionWpPackage() && !release_note_appended) {
+        buffer.append(
+            std::format(L"WeatherPro {} ({} → {})\n", 
+                        cmn::GetStringRes(IDS_NEW_VERSION_RELEASED).GetString(), 
+                        current_version.to_wstring(),
+                        latest_package.version.to_wstring()));
+        
+        release_note_appended = true;
     }
 
     return buffer.c_str();
