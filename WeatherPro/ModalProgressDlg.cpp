@@ -12,13 +12,6 @@
 
 // ModalProgressDlg 对话框
 
-namespace
-{
-	constexpr int WM_MTPD_START_TASK{ WM_USER + 100 };
-	constexpr int WM_MTPD_COMPLETE_TASK{ WM_USER + 101 };
-	constexpr int WM_MTPD_UPDATE_PROG_PERCENT{ WM_USER + 102 };
-}
-
 IMPLEMENT_DYNAMIC(ModalTaskProgressDlg, CDialogEx)
 
 ModalTaskProgressDlg::ModalTaskProgressDlg(CWnd* pParent, TaskInMarqueeMode &&task)
@@ -46,9 +39,9 @@ void ModalTaskProgressDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(ModalTaskProgressDlg, CDialogEx)
 	ON_WM_SYSCOMMAND()
-    ON_MESSAGE(WM_MTPD_START_TASK, OnStartTask)
-	ON_MESSAGE(WM_MTPD_COMPLETE_TASK, OnCompleteTask)
-    ON_MESSAGE(WM_MTPD_UPDATE_PROG_PERCENT, OnUpdateProgPercent)
+    ON_MESSAGE(WM_START_TASK, OnStartTask)
+	ON_MESSAGE(WM_COMPLETE_TASK, OnCompleteTask)
+    ON_MESSAGE(WM_UPDATE_PROG_PERCENT, OnUpdateProgPercent)
 END_MESSAGE_MAP()
 
 
@@ -70,7 +63,7 @@ BOOL ModalTaskProgressDlg::OnInitDialog()
 
 	SetWindowTextW(title + L" ...");
 
-	PostMessageW(WM_MTPD_START_TASK);
+	PostMessageW(WM_START_TASK);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 异常: OCX 属性页应返回 FALSE
@@ -95,7 +88,7 @@ void ModalTaskProgressDlg::RunTaskMarquee(){
 	}
 
 	std::this_thread::sleep_for(1s);
-	PostMessageW(WM_MTPD_COMPLETE_TASK);
+	PostMessageW(WM_COMPLETE_TASK);
 }
 
 void ModalTaskProgressDlg::RunTaskPercent() {
@@ -104,15 +97,14 @@ void ModalTaskProgressDlg::RunTaskPercent() {
 	ctrl_progress.SetRange32(0, 100);
 
 	auto signal_percent = [this](int p) {
-		PostMessageW(WM_MTPD_UPDATE_PROG_PERCENT, 0, p);
+		PostMessageW(WM_UPDATE_PROG_PERCENT, 0, p);
 	};
 
 	if (task_percent != nullptr) {
 		task_percent(signal_percent);
 	}
 
-	std::this_thread::sleep_for(1s);
-	PostMessageW(WM_MTPD_COMPLETE_TASK);
+	PostMessageW(WM_COMPLETE_TASK);
 }
 
 void ModalTaskProgressDlg::StartTask() {

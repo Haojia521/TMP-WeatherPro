@@ -32,6 +32,10 @@ public:
 #endif
 
 protected:
+	static constexpr UINT WM_START_TASK{ WM_APP + 101 };
+	static constexpr UINT WM_COMPLETE_TASK{ WM_APP + 102 };
+	static constexpr UINT WM_UPDATE_PROG_PERCENT{ WM_APP + 103 };
+
 	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV 支持
 
 	DECLARE_MESSAGE_MAP()

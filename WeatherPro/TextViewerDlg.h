@@ -3,8 +3,6 @@
 
 
 // TextViewerDlg 对话框
-#define WM_SET_EDIT_CURSOR_BEGIN (WM_USER + 100)
-#define WM_SET_EDIT_CURSOR_END (WM_USER + 101)
 
 class TextViewerDlg : public CDialogEx
 {
@@ -18,6 +16,9 @@ public:
 #ifdef AFX_DESIGN_TIME
 	enum { IDD = IDD_DLG_TEXT_VIEWER };
 #endif
+
+	static constexpr UINT WM_SET_EDIT_CURSOR_BEGIN{ WM_APP + 101 };
+	static constexpr UINT WM_SET_EDIT_CURSOR_END{ WM_APP + 102 };
 
 protected:
 	afx_msg LRESULT OnSetEditCursorBegin(WPARAM, LPARAM);
