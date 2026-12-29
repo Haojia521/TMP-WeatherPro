@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "afxdialogex.h"
-#include "ModalProgressDlg.h"
 #include "DataManager.h"
+#include "TipStatic.h"
 
 #include <WPCore/DataDef.h>
 
@@ -21,6 +21,9 @@ public:
 #endif
 
 protected:
+	static constexpr UINT WM_CHECK_LOC_COMPATIBILITY{ WM_APP + 101 };
+	afx_msg LRESULT OnCheckLocationCompatibility(WPARAM wParam, LPARAM lParam);
+
 	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV 支持
 
 	DECLARE_MESSAGE_MAP()
@@ -41,6 +44,7 @@ protected:
 
 	Location current_location;
 	CString str_current_location;
+	CTipStatic ctrl_staic_current_location;
 
 	DataManager::Config GetConfigsFromUI();
 
@@ -57,4 +61,5 @@ public:
 	afx_msg void OnBnClickedButtonSetPinnedItems();
 	afx_msg void OnBnClickedButtonVersion();
 	afx_msg void OnBnClickedCheckMainItemScrollText();
+	afx_msg void OnCbnSelchangeComboDataSource();
 };

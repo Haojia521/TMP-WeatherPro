@@ -230,6 +230,7 @@
     <ClCompile Include="PinnedItemSettingsDlg.cpp" />
     <ClCompile Include="SetLocationDlg.cpp" />
     <ClCompile Include="TextViewerDlg.cpp" />
+    <ClCompile Include="TipStatic.cpp" />
     <ClCompile Include="WeatherApiOpenWeather.cpp" />
     <ClCompile Include="WeatherApiQWeather.cpp" />
     <ClCompile Include="WeatherApiWCCS.cpp" />
@@ -254,6 +255,7 @@
     <ClInclude Include="PinnedItemSettingsDlg.h" />
     <ClInclude Include="SetLocationDlg.h" />
     <ClInclude Include="TextViewerDlg.h" />
+    <ClInclude Include="TipStatic.h" />
     <ClInclude Include="WeatherApiOpenWeather.h" />
     <ClInclude Include="WeatherApiQWeather.h" />
     <ClInclude Include="WeatherAPI.h" />

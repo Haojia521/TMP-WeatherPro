@@ -11,6 +11,7 @@
 #include "TextViewerDlg.h"
 #include "AutoLocSettingsDlg.h"
 #include "PinnedItemSettingsDlg.h"
+#include "ModalProgressDlg.h"
 #include "resource.h"
 
 #include "Common.h"
@@ -18,6 +19,21 @@
 
 #include <ranges>
 #include <sstream>
+
+namespace
+{
+    bool is_location_compatible_with_api(const Location &loc, const ApiType api_type) {
+        if (api_type == ApiType::WeatherComCnSpider) {
+			return !loc.id.empty();
+        }
+
+		if (api_type == ApiType::OpenWeather || api_type == ApiType::QWeather) {
+			return !loc.longitude.empty() && !loc.latitude.empty();
+		}
+
+		return false;
+    }
+}
 
 // MainSettingsDlg 对话框
 
@@ -50,6 +66,7 @@ void MainSettingsDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_COMBO_DATA_SOURCE, ctrl_combobox_data_source);
 	DDX_Control(pDX, IDC_COMBO_WEATHER_TYPE, ctrl_combobox_weather_type);
 	DDX_Control(pDX, IDC_COMBO_UPDATE_INTERVAL, ctrl_combobox_update_interval);
+	DDX_Control(pDX, IDC_STATIC_CURRENT_LOCATION, ctrl_staic_current_location);
 	DDX_Check(pDX, IDC_CHECK_SHOW_INFO_IN_TOOLTIP, bool_show_info_in_tooltip);
 	DDX_Check(pDX, IDC_CHECK_DRAW_ICON, bool_draw_icon);
 	DDX_Radio(pDX, IDC_RADIO_LDC_ACT_OPEN_SETTINGS, int_ldc_action);
@@ -75,6 +92,8 @@ BEGIN_MESSAGE_MAP(MainSettingsDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BUTTON_SET_PINNED_ITEMS, &MainSettingsDlg::OnBnClickedButtonSetPinnedItems)
 	ON_BN_CLICKED(IDC_BUTTON_VERSION, &MainSettingsDlg::OnBnClickedButtonVersion)
 	ON_BN_CLICKED(IDC_CHECK_MAIN_ITEM_SCROLL_TEXT, &MainSettingsDlg::OnBnClickedCheckMainItemScrollText)
+	ON_CBN_SELCHANGE(IDC_COMBO_DATA_SOURCE, &MainSettingsDlg::OnCbnSelchangeComboDataSource)
+    ON_MESSAGE(WM_CHECK_LOC_COMPATIBILITY, &MainSettingsDlg::OnCheckLocationCompatibility)
 END_MESSAGE_MAP()
 
 
@@ -138,6 +157,8 @@ BOOL MainSettingsDlg::OnInitDialog()
 	if (WeatherPro::Instance().HasNewVersionWpPackage()) {
 		GetDlgItem(IDC_BUTTON_VERSION)->SetWindowTextW(cmn::GetStringRes(IDS_NEW_VERSION_RELEASED));
 	}
+
+	PostMessageW(WM_CHECK_LOC_COMPATIBILITY);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 异常: OCX 属性页应返回 FALSE
@@ -211,6 +232,8 @@ void MainSettingsDlg::OnBnClickedButtonSetLocation()
 			(!loc.name.empty() && !loc.id.empty()) ||
 			(!loc.longitude.empty() && !loc.latitude.empty())) {
 			current_location = loc;
+
+			PostMessageW(WM_CHECK_LOC_COMPATIBILITY);
 
 			// update location string
 			str_current_location = cmn::MultiByte2WideChar(loc.getFormattedString()).c_str();
@@ -301,6 +324,8 @@ void MainSettingsDlg::OnBnClickedButtonUpdateManually()
 	if (const auto &loc = data_mgr.GetCurrentLocation();
 		loc != current_location) {
 		current_location = loc;
+		PostMessageW(WM_CHECK_LOC_COMPATIBILITY);
+
 		str_current_location = cmn::MultiByte2WideChar(loc.getFormattedString()).c_str();
 	}
 
@@ -374,4 +399,20 @@ void MainSettingsDlg::OnBnClickedCheckMainItemScrollText()
 	UpdateData(TRUE);
 
 	GetDlgItem(IDC_CHECK_FIXED_WIDTH_KEEP_COMPACT)->EnableWindow(bool_main_item_scroll_text);
+}
+
+void MainSettingsDlg::OnCbnSelchangeComboDataSource()
+{
+	PostMessageW(WM_CHECK_LOC_COMPATIBILITY);
+}
+
+LRESULT MainSettingsDlg::OnCheckLocationCompatibility(WPARAM wParam, LPARAM lParam) {
+	const auto api_type = static_cast<ApiType>(ctrl_combobox_data_source.GetCurSel());
+	if (!is_location_compatible_with_api(current_location, api_type)) {
+		ctrl_staic_current_location.SetWarning(cmn::GetStringRes(IDS_INCOMPATIBLE_LOC));
+	} else {
+		ctrl_staic_current_location.ClearWarning();
+	}
+
+	return 0;
 }

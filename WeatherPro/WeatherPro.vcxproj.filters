@@ -87,6 +87,9 @@
     <ClCompile Include="ModalProgressDlg.cpp">
       <Filter>DLG</Filter>
     </ClCompile>
+    <ClCompile Include="TipStatic.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="WeatherPro.def">
@@ -174,6 +177,9 @@
     </ClInclude>
     <ClInclude Include="ModalProgressDlg.h">
       <Filter>DLG</Filter>
+    </ClInclude>
+    <ClInclude Include="TipStatic.h">
+      <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

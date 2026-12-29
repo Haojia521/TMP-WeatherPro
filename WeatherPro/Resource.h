@@ -143,6 +143,7 @@
 #define IDS_ENABLE_DUAL_LINE_MODE       1059
 #define IDS_NO_DATA                     1060
 #define IDC_LIST_PINNED_ITEM_KEYS       1061
+#define IDS_INCOMPATIBLE_LOC            1061
 #define IDC_BUTTON_ADD_KEY              1062
 #define IDC_BUTTON_REMOVE_KEY           1063
 #define IDC_BUTTON_CLEAR_KEYS           1064
